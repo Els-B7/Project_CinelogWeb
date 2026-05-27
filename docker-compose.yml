@@ -1,0 +1,63 @@
+services:
+  front:
+    build: ./front
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs
+    depends_on:
+      - back
+
+  back:
+    build: ./back
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy   # ← attend que postgres soit vraiment prêt
+    volumes:
+      - ./certs:/certs
+    environment:
+      - DB_HOST=db
+      - DB_NAME=cinelog
+      - DB_USER=user
+      - DB_PASSWORD=pass
+      - JWT_SECRET=super_secret_jwt
+      - JWT_REFRESH_SECRET=super_secret_refresh
+      - PEPPER=mon_pepper_secret
+      - FRONT_URL=https://localhost
+      - TMDB_API_KEY=290bd4cf7040e537388c5e52dd04d765
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: cinelog
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data   # ← "dat" corrigé en "data"
+    healthcheck:                          # ← ajout du healthcheck
+      test: ["CMD-SHELL", "pg_isready -U user -d cinelog"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seeder:
+    build: ./back
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy   # ← attend le healthcheck au lieu de service_started
+    environment:
+      - DB_HOST=db
+      - DB_NAME=cinelog
+      - DB_USER=user
+      - DB_PASSWORD=pass
+      - TMDB_API_KEY=290bd4cf7040e537388c5e52dd04d765
+      - PEPPER=mon_pepper_secret
+    command: npm run seed              # ← sleep 20 inutile, le healthcheck suffit
+
+volumes:
+  pgdata:
