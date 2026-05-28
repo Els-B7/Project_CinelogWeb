@@ -136,5 +136,4 @@ router.delete('/users/:id', async (req, res) => {
         res.status(500).json({ error: 'erreur serveur' })
     }
 })
-
 module.exports = router
