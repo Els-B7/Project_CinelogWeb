@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Cinelog</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="lb-nav">
+        <a href="index.html" class="lb-brand">
+            <span class="lb-brand-name">Cinelog</span>
+        </a>
+    </nav>
+
+    <main class="form-page">
+        <div class="form-box">
+            <h2>Connexion</h2>
+            <div id="error" class="error" style="display:none"></div>
+            <input type="email" id="email" placeholder="Email" />
+            <input type="password" id="password" placeholder="Mot de passe" />
+            <button type="button" id="btn-login">Se connecter</button>
+            <p>Pas de compte ? <a href="register.html">S'inscrire</a></p>
+        </div>
+    </main>
+
+    <script>
+        const API = 'https://localhost:4000/api'
+
+        document.getElementById('btn-login').onclick = async () => {
+            const email = document.getElementById('email').value
+            const password = document.getElementById('password').value
+
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ email, password })
+            })
+
+            const data = await res.json()
+            if (!res.ok) {
+                const err = document.getElementById('error')
+                err.textContent = data.error
+                err.style.display = 'block'
+                return
+            }
+
+            window.location.href = 'index.html'
+        }
+    </script>
+</body>
+</html>
