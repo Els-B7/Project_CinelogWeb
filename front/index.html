@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinelog</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="lb-nav">
+        <a href="index.html" class="lb-brand">
+            <span class="lb-brand-name">Cinelog</span>
+        </a>
+        <div class="lb-nav-center">
+            <a href="login.html" id="nav-user-wrap" class="lb-nav-user" style="display:none">
+                <span class="lb-avatar" id="nav-avatar"></span>
+                <span id="link-user"></span>
+            </a>
+            <a href="index.html" class="nav-active">Films</a>
+            <a href="watchlist.html" id="link-watchlist" style="display:none">Listes</a>
+            <a href="users.html">Membres</a>
+        </div>
+        <div class="lb-nav-right">
+            <a href="#search" class="lb-icon-btn" id="nav-search" title="Rechercher">⌕</a>
+            <a href="login.html" id="link-login" class="lb-btn-log">+ Noter</a>
+            <a href="admin.html" id="link-admin" class="lb-nav-muted" style="display:none">Admin</a>
+            <button type="button" id="btn-logout" class="lb-nav-muted" style="display:none">Sortir</button>
+        </div>
+    </nav>
+
+    <main class="lb-main">
+        <header class="lb-welcome" id="welcome-header" style="display:none">
+            <h1>Bon retour, <span id="welcome-name"></span>.</h1>
+            <p>Voici l'activité récente sur Cinelog.</p>
+        </header>
+
+        <section class="lb-section" id="section-activity">
+            <div class="lb-section-head">
+                <h2>Activité récente</h2>
+                <a href="#activity-feed" class="lb-section-link">Toute l'activité ↗</a>
+            </div>
+            <div id="activity-row" class="lb-poster-row"></div>
+            <div id="activity-feed" class="lb-feed-live"></div>
+        </section>
+
+        <section class="lb-section" id="search">
+            <div class="lb-section-head">
+                <h2>Parcourir les films</h2>
+            </div>
+            <div class="lb-filters">
+                <input type="text" id="search-input" placeholder="Rechercher un film…" />
+                <select id="sort-select">
+                    <option value="title">Titre A–Z</option>
+                    <option value="year_asc">Année ↑</option>
+                    <option value="year_desc">Année ↓</option>
+                </select>
+            </div>
+            <div id="movies-grid" class="lb-grid"></div>
+        </section>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>
