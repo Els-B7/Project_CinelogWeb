@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Film - Cinelog</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="lb-nav">
+        <a href="index.html" class="lb-brand">
+            <span class="lb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="lb-brand-name">Cinelog</span>
+        </a>
+        <div class="lb-nav-center">
+            <a href="login.html" id="nav-user-wrap" class="lb-nav-user" style="display:none">
+                <span class="lb-avatar" id="nav-avatar"></span>
+                <span id="link-user"></span>
+            </a>
+            <a href="index.html">Films</a>
+            <a href="watchlist.html" id="link-watchlist" style="display:none">Listes</a>
+            <a href="users.html">Membres</a>
+        </div>
+        <div class="lb-nav-right">
+            <a href="index.html#search" class="lb-icon-btn">⌕</a>
+            <a href="login.html" id="link-login" class="lb-btn-log">+ Noter</a>
+            <a href="admin.html" id="link-admin" class="lb-nav-muted" style="display:none">Admin</a>
+            <button type="button" id="btn-logout" class="lb-nav-muted" style="display:none">Sortir</button>
+        </div>
+    </nav>
+
+    <div id="backdrop"></div>
+
+    <main class="movie-page">
+        <div id="movie-detail"></div>
+
+        <div class="reviews-section">
+            <h2>Avis</h2>
+            <div id="review-form" style="display:none">
+                <textarea id="review-content" placeholder="Votre avis..."></textarea>
+                <div class="rating-stars" id="star-rating">
+                    <span class="star" data-value="1">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="5">★</span>
+                </div>
+                <input type="hidden" id="review-rating" value="0" />
+                <button type="button" id="btn-review">Publier</button>
+            </div>
+            <div id="reviews-list"></div>
+        </div>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script src="js/movie.js"></script>
+</body>
+</html>
