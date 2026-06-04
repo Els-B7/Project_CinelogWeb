@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Cinelog</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="lb-nav">
+        <a href="index.html" class="lb-brand">
+            <span class="lb-brand-name">Cinelog</span>
+        </a>
+        <div class="lb-nav-center">
+            <a href="login.html" id="nav-user-wrap" class="lb-nav-user" style="display:none">
+                <span class="lb-avatar" id="nav-avatar"></span>
+                <span id="link-user"></span>
+            </a>
+            <a href="index.html" class="nav-active">Films</a>
+            <a href="watchlist.html" id="link-watchlist" style="display:none">Listes</a>
+            <a href="users.html">Membres</a>
+        </div>
+        <div class="lb-nav-right">
+            <a href="#search" class="lb-icon-btn" id="nav-search" title="Rechercher">⌕</a>
+            <a href="login.html" id="link-login" class="lb-btn-log">+ Noter</a>
+            <a href="admin.html" id="link-admin" class="lb-nav-muted" style="display:none">Admin</a>
+            <button type="button" id="btn-logout" class="lb-nav-muted" style="display:none">Sortir</button>
+        </div>
+    </nav>
+
+    <main class="admin-page">
+        <h1>Panel Admin</h1>
+        <div id="admin-toast" class="admin-toast" style="display:none"></div>
+
+        <div class="admin-stats" id="admin-stats"></div>
+
+        <div class="admin-tabs">
+            <button type="button" class="admin-tab active" data-panel="movies">Films</button>
+            <button type="button" class="admin-tab" data-panel="reviews">Avis</button>
+            <button type="button" class="admin-tab" data-panel="users">Utilisateurs</button>
+        </div>
+
+        <section id="panel-movies" class="admin-panel">
+            <div class="admin-section-header">
+                <h2>Gestion des films</h2>
+                <input type="text" id="search-movies" placeholder="Rechercher un film..." />
+            </div>
+            <div class="form-box admin-form">
+                <h3>Ajouter un film</h3>
+                <div id="movie-form-error" class="error" style="display:none"></div>
+                <input type="text" id="title" placeholder="Titre *" />
+                <input type="number" id="year" placeholder="Année" />
+                <input type="text" id="director" placeholder="Réalisateur" />
+                <textarea id="description" placeholder="Description"></textarea>
+                <input type="text" id="poster_url" placeholder="URL du poster" />
+                <button type="button" id="btn-add" class="btn-primary">Ajouter</button>
+            </div>
+            <div id="movies-list" class="admin-table-wrap"></div>
+        </section>
+
+        <section id="panel-reviews" class="admin-panel" style="display:none">
+            <div class="admin-section-header">
+                <h2>Modération des avis</h2>
+                <span class="admin-hint">200 derniers avis</span>
+            </div>
+            <div id="reviews-list" class="admin-table-wrap"></div>
+        </section>
+
+        <section id="panel-users" class="admin-panel" style="display:none">
+            <div class="admin-section-header">
+                <h2>Utilisateurs</h2>
+            </div>
+            <div id="users-list" class="admin-table-wrap"></div>
+        </section>
+    </main>
+
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
