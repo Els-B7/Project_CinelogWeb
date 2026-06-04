@@ -1,0 +1,66 @@
+// Le back est sur une origine distincte du front => requêtes cross-origin (CORS).
+const BACK_ORIGIN = 'https://localhost:4000'
+const API = `${BACK_ORIGIN}/api`
+
+async function fetchUser() {
+    try {
+        let res = await fetch(`${API}/auth/me`, { credentials: 'include' })
+        if (res.status === 403) {
+            await fetch(`${API}/auth/refresh`, { method: 'POST', credentials: 'include' })
+            res = await fetch(`${API}/auth/me`, { credentials: 'include' })
+        }
+        if (!res.ok) return null
+        return await res.json()
+    } catch {
+        return null
+    }
+}
+
+function updateNav(user) {
+    const loginBtn = document.getElementById('link-login')
+    const userWrap = document.getElementById('nav-user-wrap')
+    const linkUser = document.getElementById('link-user')
+    const avatar = document.getElementById('nav-avatar')
+
+    if (!user) {
+        loginBtn?.style.setProperty('display', 'inline-flex')
+        loginBtn && (loginBtn.textContent = '+ Connexion')
+        userWrap?.style.setProperty('display', 'none')
+        document.getElementById('link-watchlist')?.style.setProperty('display', 'none')
+        document.getElementById('btn-logout')?.style.setProperty('display', 'none')
+        document.getElementById('link-admin')?.style.setProperty('display', 'none')
+        return
+    }
+
+    loginBtn?.style.setProperty('display', 'none')
+    if (userWrap && linkUser) {
+        userWrap.style.display = 'inline-flex'
+        userWrap.href = `profile.html?id=${user.id}`
+        linkUser.textContent = user.username
+        if (avatar) avatar.textContent = user.username[0].toUpperCase()
+    }
+    document.getElementById('link-watchlist')?.style.setProperty('display', 'inline')
+    const btnLogout = document.getElementById('btn-logout')
+    if (btnLogout) {
+        btnLogout.style.display = 'inline'
+        btnLogout.onclick = logout
+    }
+    if (user.role === 'admin') {
+        document.getElementById('link-admin')?.style.setProperty('display', 'inline')
+    }
+}
+
+async function logout() {
+    await fetch(`${API}/auth/logout`, { method: 'POST', credentials: 'include' })
+    window.location.href = 'login.html'
+}
+
+async function initNav() {
+    const user = await fetchUser()
+    updateNav(user)
+    return user
+}
+
+function getWsUrl() {
+    return BACK_ORIGIN.replace(/^https/, 'wss')
+}
