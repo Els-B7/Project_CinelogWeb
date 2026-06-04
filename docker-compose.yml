@@ -18,16 +18,10 @@ services:
         condition: service_healthy   # ← attend que postgres soit vraiment prêt
     volumes:
       - ./certs:/certs
+    env_file:
+      - .env
     environment:
       - DB_HOST=db
-      - DB_NAME=cinelog
-      - DB_USER=user
-      - DB_PASSWORD=pass
-      - JWT_SECRET=super_secret_jwt
-      - JWT_REFRESH_SECRET=super_secret_refresh
-      - PEPPER=mon_pepper_secret
-      - FRONT_URL=https://localhost
-      - TMDB_API_KEY=290bd4cf7040e537388c5e52dd04d765
 
   db:
     image: postgres:15
@@ -50,13 +44,10 @@ services:
     depends_on:
       db:
         condition: service_healthy   # ← attend le healthcheck au lieu de service_started
+    env_file:
+      - .env
     environment:
       - DB_HOST=db
-      - DB_NAME=cinelog
-      - DB_USER=user
-      - DB_PASSWORD=pass
-      - TMDB_API_KEY=290bd4cf7040e537388c5e52dd04d765
-      - PEPPER=mon_pepper_secret
     command: npm run seed              # ← sleep 20 inutile, le healthcheck suffit
 
 volumes:
