@@ -1,15 +1,15 @@
 require('dotenv').config();
 const pool = require('../db');
-const crypto = require('crypto');
+const bcrypt = require('bcrypt');
 
 const PEPPER = process.env.PEPPER || 'mon_pepper_secret';
+const SALT_ROUNDS = 12;
 
 (async () => {
   try {
     console.log('👤 Création admin...');
     
-    const password = 'admin1234' + PEPPER;
-    const hash = crypto.createHash('sha256').update(password).digest('hex');
+    const hash = await bcrypt.hash('admin1234' + PEPPER, SALT_ROUNDS);
     
     await pool.query(
       `INSERT INTO users (username, email, password_hash, role) 

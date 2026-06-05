@@ -138,6 +138,55 @@ function initScrollInfini() {
     })
 }
 
+async function initSponsoredSlider() {
+    const section = document.getElementById('sponsored-section')
+    const slider = document.getElementById('sponsored-slider')
+    if (!slider) return
+
+    try {
+        const res = await fetch(`${API}/movies?limit=20`)
+        if (!res.ok) return
+        const allMovies = await res.json()
+        if (allMovies.length === 0) {
+            section.style.display = 'none'
+            return
+        }
+
+        const sponsored = allMovies.sort(() => 0.5 - Math.random()).slice(0, 4)
+        
+        let html = ''
+        sponsored.forEach((movie, index) => {
+            html += `
+                <div class="sponsor-slide ${index === 0 ? 'active' : ''}" style="background-image: linear-gradient(90deg, rgba(7, 8, 14, 0.95) 35%, rgba(7, 8, 14, 0.3) 100%), url('${movie.poster_url || 'css/no-poster.png'}')">
+                    <div class="sponsor-content">
+                        <span class="sponsor-badge">SPONSORISÉ</span>
+                        <h2>${movie.title}</h2>
+                        <p class="sponsor-desc">${movie.description ? movie.description.slice(0, 180) + '...' : 'Découvrez ce chef-d\'œuvre sur Cinelog.'}</p>
+                        <a href="movie.html?id=${movie.id}" class="btn-sponsor">Voir le film</a>
+                    </div>
+                    <div class="sponsor-poster">
+                        <img src="${movie.poster_url || 'css/no-poster.png'}" alt="${movie.title}" />
+                    </div>
+                </div>
+            `
+        })
+        slider.innerHTML = html
+
+        let currentSlide = 0
+        const slides = slider.querySelectorAll('.sponsor-slide')
+        if (slides.length <= 1) return
+
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active')
+            currentSlide = (currentSlide + 1) % slides.length
+            slides[currentSlide].classList.add('active')
+        }, 5000)
+
+    } catch (e) {
+        section.style.display = 'none'
+    }
+}
+
 let searchTimeout = null
 
 async function main() {
@@ -151,6 +200,7 @@ async function main() {
 
     await loadRecentActivity()
     await loadMovies()
+    initSponsoredSlider()
     initWebSocket()
     initScrollInfini()
 

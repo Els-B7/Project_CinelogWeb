@@ -1,0 +1,15 @@
+repos:
+  - repo: local
+    hooks:
+      - id: backend-lint
+        name: Backend Lint
+        entry: npm --prefix back run lint
+        language: system
+        files: ^back/src/.*\.js$
+        pass_filenames: false
+      - id: backend-test
+        name: Backend Tests
+        entry: npm --prefix back test
+        language: system
+        files: ^back/src/.*\.js$
+        pass_filenames: false

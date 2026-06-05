@@ -12,7 +12,7 @@ function showToast(msg, isError = false) {
 }
 
 async function adminFetch(path, options = {}) {
-    const res = await fetch(`${ADMIN}${path}`, { headers: getAuthHeader(), ...options })
+    const res = await fetch(`${ADMIN}${path}`, { credentials: 'include', ...options })
     const data = res.ok ? await res.json().catch(() => ({})) : await res.json().catch(() => ({ error: 'erreur' }))
     if (!res.ok) throw new Error(data.error || 'erreur serveur')
     return data
@@ -152,7 +152,7 @@ async function saveMovie() {
 async function deleteMovie(id) {
     if (!confirm('Supprimer ce film et tous ses avis associés ?')) return
     try {
-        await fetch(`${API}/movies/${id}`, { method: 'DELETE', headers: getAuthHeader() })
+        await fetch(`${API}/movies/${id}`, { method: 'DELETE', credentials: 'include' })
             .then(async r => { if (!r.ok) throw new Error((await r.json()).error) })
         showToast('Film supprimé.')
         await loadMovies(document.getElementById('search-movies').value.trim())

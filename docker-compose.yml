@@ -3,9 +3,8 @@ services:
     build: ./front
     ports:
       - "80:80"
-      - "443:443"
     volumes:
-      - ./certs:/etc/nginx/certs
+      - ./front:/usr/share/nginx/html
     depends_on:
       - back
 
@@ -16,8 +15,6 @@ services:
     depends_on:
       db:
         condition: service_healthy   # ← attend que postgres soit vraiment prêt
-    volumes:
-      - ./certs:/certs
     env_file:
       - .env
     environment:

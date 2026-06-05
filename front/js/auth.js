@@ -1,39 +1,30 @@
-// Le front et le back sont servis sur la même origine via le reverse-proxy nginx
-// (https://localhost -> /api/ proxifié vers le back). On utilise donc des chemins
-// relatifs : pas de cross-origin, pas de mixed-content HTTPS->HTTP, cookies envoyés.
-const API = '/api'
+// Le back est sur une origine distincte du front => requêtes cross-origin (CORS).
+const BACK_ORIGIN = 'http://localhost:4000'
+const API = `${BACK_ORIGIN}/api`
 
 async function fetchUser() {
     try {
-        const token = localStorage.getItem('access_token')
-        if (!token) return null
-        
         let res = await fetch(`${API}/auth/me`, { 
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include'
         })
         
-        if (res.status === 403) {
-            const refreshToken = localStorage.getItem('refresh_token')
-            if (!refreshToken) return null
-            
+        if (res.status === 401 || res.status === 403) {
             const refreshRes = await fetch(`${API}/auth/refresh`, { 
                 method: 'POST',
-                headers: { 'Authorization': `Bearer ${refreshToken}` }
+                credentials: 'include'
             })
             
             if (refreshRes.ok) {
-                const data = await refreshRes.json()
-                localStorage.setItem('access_token', data.access_token)
-                localStorage.setItem('refresh_token', data.refresh_token)
-                
                 res = await fetch(`${API}/auth/me`, { 
-                    headers: { 'Authorization': `Bearer ${data.access_token}` }
+                    credentials: 'include'
                 })
             }
         }
         
         if (!res.ok) return null
-        return await res.json()
+        const user = await res.json()
+        localStorage.setItem('user', JSON.stringify(user)) // cache pour l'affichage UI
+        return user
     } catch {
         return null
     }
@@ -74,8 +65,12 @@ function updateNav(user) {
 }
 
 async function logout() {
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('refresh_token')
+    try {
+        await fetch(`${API}/auth/logout`, { 
+            method: 'POST', 
+            credentials: 'include' 
+        })
+    } catch {}
     localStorage.removeItem('user')
     window.location.href = 'login.html'
 }
@@ -87,6 +82,5 @@ async function initNav() {
 }
 
 function getWsUrl() {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-    return `${proto}://${location.host}/ws`
+    return BACK_ORIGIN.replace(/^http/, 'ws')
 }

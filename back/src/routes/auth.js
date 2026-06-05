@@ -1,6 +1,5 @@
 const router = require('express').Router()
-const bcrypt = require('bcryptjs')
-const crypto = require('crypto')
+const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const pool = require('../db')
 
@@ -57,16 +56,10 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ error: 'identifiants incorrects' })
         }
 
-        // Vérifier avec SHA256 (pour admin créé avec seed-admin.js)
-        const sha256Hash = crypto.createHash('sha256').update(password + PEPPER).digest('hex')
-        const validSha = sha256Hash === user.password_hash
-        console.log('SHA256 check:', validSha ? '' : '')
+        // Vérifier avec bcrypt (pour tous les utilisateurs)
+        const valid = await bcrypt.compare(password + PEPPER, user.password_hash).catch(() => false)
+        console.log('Bcrypt check:', valid ? '✅' : '❌')
         
-        // Ou vérifier avec bcrypt (pour users créés avec register)
-        const validBcrypt = await bcrypt.compare(password + PEPPER, user.password_hash).catch(() => false)
-        console.log('Bcrypt check:', validBcrypt ? '' : '')
-        
-        const valid = validSha || validBcrypt
         if (!valid) {
             console.log('❌ Invalid password')
             return res.status(401).json({ error: 'identifiants incorrects' })
@@ -130,8 +123,8 @@ router.post('/refresh', async (req, res) => {
         )
         res.cookie('access_token', access_token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'Strict',
+            secure: false,
+            sameSite: 'Lax',
             maxAge: 15 * 60 * 1000
         })
         res.json({ ok: true })
