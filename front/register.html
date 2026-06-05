@@ -7,51 +7,96 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <nav>
-        <div class="nav-logo">Cinelog</div>
-        <div class="nav-links">
-            <a href="index.html">Films</a>
-            <a href="login.html">Connexion</a>
-        </div>
+    <nav class="lb-nav">
+        <a href="index.html" class="lb-brand">
+            <span class="lb-brand-name">Cinelog</span>
+        </a>
     </nav>
 
     <main class="form-page">
-        <div class="form-box">
-            <h2>Inscription</h2>
-            <div id="error" class="error" style="display:none"></div>
-            <input type="text" id="username" placeholder="Nom d'utilisateur" />
-            <input type="email" id="email" placeholder="Email" />
-            <input type="password" id="password" placeholder="Mot de passe" />
-            <button type="button" id="btn-register">S'inscrire</button>
-            <p>Déjà un compte ? <a href="login.html">Se connecter</a></p>
-        </div>
+        <form class="form-box" id="register-form" novalidate>
+            <h2>Créer un compte</h2>
+            <p class="form-subtitle">Rejoignez Cinelog pour noter et suivre vos films.</p>
+
+            <div id="message" style="display:none"></div>
+
+            <div class="form-field">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" autocomplete="username" placeholder="ex. cinephile34" />
+            </div>
+            <div class="form-field">
+                <label for="email">Email</label>
+                <input type="email" id="email" autocomplete="email" placeholder="vous@exemple.com" />
+            </div>
+            <div class="form-field">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" autocomplete="new-password" placeholder="6 caractères minimum" />
+            </div>
+
+            <button type="submit" id="btn-register">S'inscrire</button>
+            <p class="form-switch">Déjà un compte ? <a href="login.html">Se connecter</a></p>
+        </form>
     </main>
 
     <script>
         const API = '/api'
 
-        document.getElementById('btn-register').onclick = async () => {
-            const username = document.getElementById('username').value
-            const email = document.getElementById('email').value
+        const form = document.getElementById('register-form')
+        const btn = document.getElementById('btn-register')
+        const msg = document.getElementById('message')
+
+        function showMessage(text, type) {
+            msg.textContent = text
+            msg.className = type // 'error' ou 'success'
+            msg.style.display = 'block'
+        }
+
+        function clearMessage() {
+            msg.style.display = 'none'
+            msg.textContent = ''
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault()
+            clearMessage()
+
+            const username = document.getElementById('username').value.trim()
+            const email = document.getElementById('email').value.trim()
             const password = document.getElementById('password').value
 
-            const res = await fetch(`${API}/auth/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ username, email, password })
-            })
+            // Validation côté client (le serveur reste la source de vérité)
+            if (!username || !email || !password) return showMessage('Merci de remplir tous les champs.', 'error')
+            if (username.length < 3) return showMessage("Le nom d'utilisateur doit faire au moins 3 caractères.", 'error')
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMessage('Adresse email invalide.', 'error')
+            if (password.length < 6) return showMessage('Le mot de passe doit faire au moins 6 caractères.', 'error')
 
-            const data = await res.json()
-            if (!res.ok) {
-                const err = document.getElementById('error')
-                err.textContent = data.error
-                err.style.display = 'block'
-                return
+            btn.disabled = true
+            btn.textContent = 'Création…'
+
+            try {
+                const res = await fetch(`${API}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, email, password })
+                })
+                const data = await res.json()
+
+                if (!res.ok) {
+                    showMessage(data.error || 'Une erreur est survenue.', 'error')
+                    btn.disabled = false
+                    btn.textContent = "S'inscrire"
+                    return
+                }
+
+                showMessage('Compte créé ! Redirection vers la connexion…', 'success')
+                setTimeout(() => { window.location.href = 'login.html' }, 900)
+            } catch {
+                showMessage('Impossible de joindre le serveur. Réessayez.', 'error')
+                btn.disabled = false
+                btn.textContent = "S'inscrire"
             }
-
-            window.location.href = 'login.html'
-        }
+        })
     </script>
 </body>
 </html>

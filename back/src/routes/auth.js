@@ -9,9 +9,18 @@ const { authMiddleware } = require('../middlewares/auth')
 const PEPPER = process.env.PEPPER || 'default_pepper'
 const SALT_ROUNDS = 12
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 router.post('/register', async (req, res) => {
-    const { username, email, password } = req.body
+    const username = (req.body.username || '').trim()
+    const email = (req.body.email || '').trim().toLowerCase()
+    const password = req.body.password || ''
+
+    // Validation des champs
     if (!username || !email || !password) return res.status(400).json({ error: 'champs manquants' })
+    if (username.length < 3) return res.status(400).json({ error: "le nom d'utilisateur doit faire au moins 3 caractères" })
+    if (!EMAIL_REGEX.test(email)) return res.status(400).json({ error: 'adresse email invalide' })
+    if (password.length < 6) return res.status(400).json({ error: 'le mot de passe doit faire au moins 6 caractères' })
 
     try {
         const hash = await bcrypt.hash(password + PEPPER, SALT_ROUNDS)
@@ -21,14 +30,23 @@ router.post('/register', async (req, res) => {
         )
         res.status(201).json(result.rows[0])
     } catch (err) {
-        if (err.code === '23505') return res.status(409).json({ error: 'email ou username déjà pris' })
+        // 23505 = violation de contrainte UNIQUE -> on précise le champ en cause
+        if (err.code === '23505') {
+            if (err.constraint === 'users_email_key') {
+                return res.status(409).json({ error: 'cette adresse email est déjà utilisée' })
+            }
+            if (err.constraint === 'users_username_key') {
+                return res.status(409).json({ error: "ce nom d'utilisateur est déjà pris" })
+            }
+            return res.status(409).json({ error: 'email ou nom d\'utilisateur déjà utilisé' })
+        }
         res.status(500).json({ error: 'erreur serveur' })
     }
 })
 
 router.post('/login', async (req, res) => {
-    const { email, password } = req.body
-    console.log('🔓 Login attempt:', email)
+    const email = (req.body.email || '').trim().toLowerCase()
+    const password = req.body.password || ''
     if (!email || !password) return res.status(400).json({ error: 'champs manquants' })
 
     try {
