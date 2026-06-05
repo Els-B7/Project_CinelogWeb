@@ -17,7 +17,7 @@ const usersRouter = require('./routes/users')
 const adminRouter = require('./routes/admin')
 
 app.use(cors({
-    origin: process.env.FRONT_URL || 'https://localhost',
+    origin: ['https://localhost', 'https://localhost:8443', 'http://localhost', 'http://localhost:8443'],
     credentials: true
 }))
 app.use(express.json())

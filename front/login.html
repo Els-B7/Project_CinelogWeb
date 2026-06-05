@@ -25,7 +25,7 @@
     </main>
 
     <script>
-        const API = 'https://localhost:4000/api'
+        const API = '/api'
 
         document.getElementById('btn-login').onclick = async () => {
             const email = document.getElementById('email').value
@@ -45,6 +45,11 @@
                 err.style.display = 'block'
                 return
             }
+
+            // Sauvegarde dans localStorage au lieu de cookies
+            localStorage.setItem('access_token', data.access_token)
+            localStorage.setItem('refresh_token', data.refresh_token)
+            localStorage.setItem('user', JSON.stringify(data))
 
             window.location.href = 'index.html'
         }

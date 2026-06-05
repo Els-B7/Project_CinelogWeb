@@ -1,5 +1,6 @@
 const router = require('express').Router()
 const bcrypt = require('bcrypt')
+const crypto = require('crypto')
 const jwt = require('jsonwebtoken')
 const pool = require('../db')
 
@@ -27,15 +28,33 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
     const { email, password } = req.body
+    console.log('🔓 Login attempt:', email)
     if (!email || !password) return res.status(400).json({ error: 'champs manquants' })
 
     try {
         const result = await pool.query('SELECT * FROM users WHERE email = $1', [email])
         const user = result.rows[0]
-        if (!user) return res.status(401).json({ error: 'identifiants incorrects' })
+        if (!user) {
+            console.log('❌ User not found:', email)
+            return res.status(401).json({ error: 'identifiants incorrects' })
+        }
 
-        const valid = await bcrypt.compare(password + PEPPER, user.password_hash)
-        if (!valid) return res.status(401).json({ error: 'identifiants incorrects' })
+        // Vérifier avec SHA256 (pour admin créé avec seed-admin.js)
+        const sha256Hash = crypto.createHash('sha256').update(password + PEPPER).digest('hex')
+        const validSha = sha256Hash === user.password_hash
+        console.log('SHA256 check:', validSha ? '✅' : '❌')
+        
+        // Ou vérifier avec bcrypt (pour users créés avec register)
+        const validBcrypt = await bcrypt.compare(password + PEPPER, user.password_hash).catch(() => false)
+        console.log('Bcrypt check:', validBcrypt ? '✅' : '❌')
+        
+        const valid = validSha || validBcrypt
+        if (!valid) {
+            console.log('❌ Invalid password')
+            return res.status(401).json({ error: 'identifiants incorrects' })
+        }
+
+        console.log('✅ Login successful for:', email)
 
         const access_token = jwt.sign(
             { id: user.id, username: user.username, role: user.role },
@@ -50,18 +69,24 @@ router.post('/login', async (req, res) => {
 
         res.cookie('access_token', access_token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'Strict',
+            secure: false,
+            sameSite: 'Lax',
             maxAge: 15 * 60 * 1000
         })
         res.cookie('refresh_token', refresh_token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'Strict',
+            secure: false,
+            sameSite: 'Lax',
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
 
-        res.json({ id: user.id, username: user.username, role: user.role })
+        res.json({ 
+            id: user.id, 
+            username: user.username, 
+            role: user.role,
+            access_token,
+            refresh_token
+        })
     } catch (err) {
         res.status(500).json({ error: 'erreur serveur' })
     }

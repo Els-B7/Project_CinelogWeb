@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcryptjs')
 
 const PEPPER = 'mon_pepper_secret'
 const SALT_ROUNDS = 12

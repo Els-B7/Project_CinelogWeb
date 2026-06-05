@@ -1,7 +1,14 @@
 const jwt = require('jsonwebtoken')
 
 function authMiddleware(req, res, next) {
-    const token = req.cookies?.access_token
+    // Cherche le token dans Authorization header (Bearer token) ou cookies
+    let token = req.cookies?.access_token
+    
+    const authHeader = req.headers.authorization
+    if (authHeader?.startsWith('Bearer ')) {
+        token = authHeader.slice(7)
+    }
+    
     if (!token) return res.status(401).json({ error: 'non autorisé' })
 
     try {

@@ -1,14 +1,36 @@
 // Le back est sur une origine distincte du front => requêtes cross-origin (CORS).
-const BACK_ORIGIN = 'https://localhost:4000'
+const BACK_ORIGIN = 'http://localhost:4000'
 const API = `${BACK_ORIGIN}/api`
 
 async function fetchUser() {
     try {
-        let res = await fetch(`${API}/auth/me`, { credentials: 'include' })
+        const token = localStorage.getItem('access_token')
+        if (!token) return null
+        
+        let res = await fetch(`${API}/auth/me`, { 
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+        
         if (res.status === 403) {
-            await fetch(`${API}/auth/refresh`, { method: 'POST', credentials: 'include' })
-            res = await fetch(`${API}/auth/me`, { credentials: 'include' })
+            const refreshToken = localStorage.getItem('refresh_token')
+            if (!refreshToken) return null
+            
+            const refreshRes = await fetch(`${API}/auth/refresh`, { 
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${refreshToken}` }
+            })
+            
+            if (refreshRes.ok) {
+                const data = await refreshRes.json()
+                localStorage.setItem('access_token', data.access_token)
+                localStorage.setItem('refresh_token', data.refresh_token)
+                
+                res = await fetch(`${API}/auth/me`, { 
+                    headers: { 'Authorization': `Bearer ${data.access_token}` }
+                })
+            }
         }
+        
         if (!res.ok) return null
         return await res.json()
     } catch {
@@ -51,7 +73,9 @@ function updateNav(user) {
 }
 
 async function logout() {
-    await fetch(`${API}/auth/logout`, { method: 'POST', credentials: 'include' })
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    localStorage.removeItem('user')
     window.location.href = 'login.html'
 }
 
