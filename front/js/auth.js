@@ -1,6 +1,7 @@
-// Le back est sur une origine distincte du front => requêtes cross-origin (CORS).
-const BACK_ORIGIN = 'http://localhost:4000'
-const API = `${BACK_ORIGIN}/api`
+// Le front et le back sont servis sur la même origine via le reverse-proxy nginx
+// (https://localhost -> /api/ proxifié vers le back). On utilise donc des chemins
+// relatifs : pas de cross-origin, pas de mixed-content HTTPS->HTTP, cookies envoyés.
+const API = '/api'
 
 async function fetchUser() {
     try {
@@ -86,5 +87,6 @@ async function initNav() {
 }
 
 function getWsUrl() {
-    return BACK_ORIGIN.replace(/^https/, 'wss')
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+    return `${proto}://${location.host}/ws`
 }

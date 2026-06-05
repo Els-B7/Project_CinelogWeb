@@ -56,7 +56,7 @@ async function seedMovies(movies) {
 
 (async () => {
     try {
-        console.log('🚀 Chargement films TMDB...\n');
+        console.log('Chargement films TMDB...\n');
         
         const [popular, toprated, upcoming, nowplaying] = await Promise.all([
             fetchFromEndpoint('movie/popular', 500),
@@ -66,14 +66,14 @@ async function seedMovies(movies) {
         ]);
 
         const all = [...popular, ...toprated, ...upcoming, ...nowplaying];
-        console.log(`📦 ${all.length} films récupérés au total\n`);
+        console.log(`${all.length} films récupérés au total\n`);
 
         const inserted = await seedMovies(all);
-        console.log(`✅ ${inserted} films insérés en base\n`);
+        console.log(`${inserted} films insérés en base\n`);
         
         process.exit(0);
     } catch (err) {
-        console.error('❌ Erreur:', err.message);
+        console.error('Erreur:', err.message);
         process.exit(1);
     }
 })();

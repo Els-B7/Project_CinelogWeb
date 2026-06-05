@@ -1,5 +1,5 @@
 const router = require('express').Router()
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcryptjs')
 const crypto = require('crypto')
 const jwt = require('jsonwebtoken')
 const pool = require('../db')
@@ -35,18 +35,18 @@ router.post('/login', async (req, res) => {
         const result = await pool.query('SELECT * FROM users WHERE email = $1', [email])
         const user = result.rows[0]
         if (!user) {
-            console.log('❌ User not found:', email)
+            console.log('User not found:', email)
             return res.status(401).json({ error: 'identifiants incorrects' })
         }
 
         // Vérifier avec SHA256 (pour admin créé avec seed-admin.js)
         const sha256Hash = crypto.createHash('sha256').update(password + PEPPER).digest('hex')
         const validSha = sha256Hash === user.password_hash
-        console.log('SHA256 check:', validSha ? '✅' : '❌')
+        console.log('SHA256 check:', validSha ? '' : '')
         
         // Ou vérifier avec bcrypt (pour users créés avec register)
         const validBcrypt = await bcrypt.compare(password + PEPPER, user.password_hash).catch(() => false)
-        console.log('Bcrypt check:', validBcrypt ? '✅' : '❌')
+        console.log('Bcrypt check:', validBcrypt ? '' : '')
         
         const valid = validSha || validBcrypt
         if (!valid) {
@@ -54,7 +54,7 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ error: 'identifiants incorrects' })
         }
 
-        console.log('✅ Login successful for:', email)
+        console.log('Login successful for:', email)
 
         const access_token = jwt.sign(
             { id: user.id, username: user.username, role: user.role },
