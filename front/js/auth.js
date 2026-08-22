@@ -1,6 +1,5 @@
-// Le back est sur une origine distincte du front => requêtes cross-origin (CORS).
-const BACK_ORIGIN = 'http://localhost:4000'
-const API = `${BACK_ORIGIN}/api`
+const BACK_ORIGIN = ''
+const API = '/api'
 
 async function fetchUser() {
     try {
@@ -82,5 +81,5 @@ async function initNav() {
 }
 
 function getWsUrl() {
-    return BACK_ORIGIN.replace(/^http/, 'ws')
+    return 'wss://cinelog-api-wudw.onrender.com'
 }
