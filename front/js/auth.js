@@ -44,7 +44,6 @@ function updateNav(user) {
         loginBtn?.style.setProperty('display', 'inline-flex')
         loginBtn && (loginBtn.textContent = '+ Connexion')
         userWrap?.style.setProperty('display', 'none')
-        document.getElementById('link-watchlist')?.style.setProperty('display', 'none')
         document.getElementById('btn-logout')?.style.setProperty('display', 'none')
         document.getElementById('link-admin')?.style.setProperty('display', 'none')
         return
@@ -57,7 +56,6 @@ function updateNav(user) {
         linkUser.textContent = user.username
         if (avatar) avatar.textContent = user.username[0].toUpperCase()
     }
-    document.getElementById('link-watchlist')?.style.setProperty('display', 'inline')
     const btnLogout = document.getElementById('btn-logout')
     if (btnLogout) {
         btnLogout.style.display = 'inline'
