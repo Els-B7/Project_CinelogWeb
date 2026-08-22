@@ -134,11 +134,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     results.innerHTML = '<div class="g-loading">Recherche en cours...</div>';
                     try {
                         const [moviesRes, usersRes] = await Promise.all([
-                            fetch(`${API}/movies?search=${encodeURIComponent(q)}`),
+                            fetch(`${API}/movies/search?q=${encodeURIComponent(q)}`),
                             fetch(`${API}/users/search?q=${encodeURIComponent(q)}`)
                         ]);
                         
-                        const movies = moviesRes.ok ? (await moviesRes.json()).movies || [] : [];
+                        const movies = moviesRes.ok ? await moviesRes.json() : [];
                         const users = usersRes.ok ? await usersRes.json() : [];
 
                         let html = '';
