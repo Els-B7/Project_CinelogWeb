@@ -144,22 +144,20 @@ async function initSponsoredSlider() {
     if (!slider) return
 
     try {
-        const res = await fetch(`${API}/movies?limit=20`)
+        const res = await fetch(`${API}/movies?sort=popular&limit=4`)
         if (!res.ok) return
-        const allMovies = await res.json()
-        if (allMovies.length === 0) {
+        const sponsored = await res.json()
+        if (sponsored.length === 0) {
             section.style.display = 'none'
             return
         }
-
-        const sponsored = allMovies.sort(() => 0.5 - Math.random()).slice(0, 4)
         
         let html = ''
         sponsored.forEach((movie, index) => {
             html += `
                 <div class="sponsor-slide ${index === 0 ? 'active' : ''}" style="background-image: linear-gradient(90deg, rgba(7, 8, 14, 0.95) 35%, rgba(7, 8, 14, 0.3) 100%), url('${movie.poster_url || 'css/no-poster.png'}')">
                     <div class="sponsor-content">
-                        <span class="sponsor-badge">SPONSORISÉ</span>
+                        <span class="sponsor-badge">À LA UNE</span>
                         <h2>${movie.title}</h2>
                         <p class="sponsor-desc">${movie.description ? movie.description.slice(0, 180) + '...' : 'Découvrez ce chef-d\'œuvre sur Cinelog.'}</p>
                         <a href="movie.html?id=${movie.id}" class="btn-sponsor">Voir le film</a>

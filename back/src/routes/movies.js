@@ -15,10 +15,14 @@ router.get('/', async (req, res) => {
     let order = 'movies.title ASC'
     if (sort === 'year_asc') order = 'movies.year ASC NULLS LAST'
     if (sort === 'year_desc') order = 'movies.year DESC NULLS LAST'
+    if (sort === 'popular') order = 'COUNT(reviews.id) DESC, ROUND(AVG(reviews.rating)::numeric, 1) DESC NULLS LAST, movies.year DESC NULLS LAST'
+
+    let where = ''
+    if (sort === 'popular') where = `WHERE movies.year IS NOT NULL AND movies.year <= ${new Date().getFullYear()}`
 
     try {
         const result = await pool.query(
-            `${MOVIE_SELECT} GROUP BY movies.id ORDER BY ${order} LIMIT $1 OFFSET $2`,
+            `${MOVIE_SELECT} ${where} GROUP BY movies.id ORDER BY ${order} LIMIT $1 OFFSET $2`,
             [limit, offset]
         )
         res.json(result.rows)

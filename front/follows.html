@@ -7,16 +7,23 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <nav>
-        <div class="nav-logo">Cinelog</div>
-        <div class="nav-links">
-            <a href="index.html">Films</a>
+    <nav class="lb-nav">
+        <a href="index.html" class="lb-brand">
+            <span class="lb-brand-name">Cinelog</span>
+        </a>
+        <div class="lb-nav-center">
+            <a href="login.html" id="nav-user-wrap" class="lb-nav-user" style="display:none">
+                <span class="lb-avatar" id="nav-avatar"></span>
+                <span id="link-user"></span>
+            </a>
+            <a href="index.html#search">Films</a>
             <a href="users.html">Membres</a>
-            <a href="watchlist.html" id="link-watchlist" style="display:none">Ma liste</a>
-            <a href="admin.html" id="link-admin" style="display:none">Admin</a>
-            <a href="login.html" id="link-login">Connexion</a>
-            <span id="link-user" style="display:none"></span>
-            <button type="button" id="btn-logout" style="display:none">Déconnexion</button>
+        </div>
+        <div class="lb-nav-right">
+            <a href="index.html#search" class="lb-icon-btn" title="Rechercher">⌕</a>
+            <a href="login.html" id="link-login" class="lb-btn-log">+ Connexion</a>
+            <a href="admin.html" id="link-admin" class="lb-nav-muted" style="display:none">Admin</a>
+            <button type="button" id="btn-logout" class="lb-nav-muted" style="display:none">Sortir</button>
         </div>
     </nav>
 
