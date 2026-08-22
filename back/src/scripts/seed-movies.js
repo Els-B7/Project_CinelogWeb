@@ -66,9 +66,19 @@ async function seedMovies(movies) {
         ]);
 
         const all = [...popular, ...toprated, ...upcoming, ...nowplaying];
-        console.log(`${all.length} films récupérés au total\n`);
+        
+        // Dédupliquer par titre (garder la version avec l'année la plus récente)
+        const uniqueMap = new Map();
+        for (const movie of all) {
+            const existing = uniqueMap.get(movie.title);
+            if (!existing || (movie.release_date && (!existing.release_date || movie.release_date > existing.release_date))) {
+                uniqueMap.set(movie.title, movie);
+            }
+        }
+        const unique = [...uniqueMap.values()];
+        console.log(`${all.length} films récupérés, ${unique.length} uniques après dédoublonnage\n`);
 
-        const inserted = await seedMovies(all);
+        const inserted = await seedMovies(unique);
         console.log(`${inserted} films insérés en base\n`);
         
         process.exit(0);

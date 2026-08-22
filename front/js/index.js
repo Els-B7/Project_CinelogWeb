@@ -1,10 +1,19 @@
-let currentOffset = 0
-let currentSort = 'title'
+let currentOffset = parseInt(sessionStorage.getItem('cinelog_offset')) || 0
+let currentSort = sessionStorage.getItem('cinelog_sort') || 'title'
 let loading = false
 let hasMore = true
 const LIMIT = 24
 let watchlistIds = new Set()
 let userRatings = new Map()
+
+// Save state on page unload
+window.addEventListener('beforeunload', () => {
+    sessionStorage.setItem('cinelog_offset', currentOffset)
+    sessionStorage.setItem('cinelog_sort', currentSort)
+    sessionStorage.setItem('cinelog_scroll', window.scrollY)
+    const grid = document.getElementById('movies-grid')
+    if (grid) sessionStorage.setItem('cinelog_movies_html', grid.innerHTML)
+})
 
 function starsHtml(rating) {
     const full = Math.round(parseFloat(rating))
@@ -84,17 +93,32 @@ async function loadUserStatus() {
     } catch { /* ignore */ }
 }
 
+let initialLoadDone = false;
+
 async function loadMovies(reset = false) {
     if (loading || !hasMore) return
     loading = true
+    const grid = document.getElementById('movies-grid')
+
     if (reset) {
         currentOffset = 0
         hasMore = true
-        document.getElementById('movies-grid').innerHTML = ''
+        grid.innerHTML = ''
+        sessionStorage.removeItem('cinelog_movies_html')
+    } else if (!initialLoadDone) {
+        initialLoadDone = true;
+        const cachedHtml = sessionStorage.getItem('cinelog_movies_html')
+        if (cachedHtml && currentOffset > 0) {
+            grid.innerHTML = cachedHtml;
+            loading = false;
+            const scrollY = sessionStorage.getItem('cinelog_scroll')
+            if (scrollY) setTimeout(() => window.scrollTo(0, parseInt(scrollY)), 50)
+            return;
+        }
     }
+
     const res = await fetch(`${API}/movies?sort=${currentSort}&limit=${LIMIT}&offset=${currentOffset}`)
     const movies = await res.json()
-    const grid = document.getElementById('movies-grid')
     if (movies.length < LIMIT) hasMore = false
     movies.forEach(m => grid.appendChild(renderBrowseCard(m)))
     currentOffset += movies.length
@@ -211,6 +235,10 @@ async function main() {
     document.getElementById('sort-select').onchange = (e) => {
         currentSort = e.target.value
         loadMovies(true)
+    }
+    const sortSelect = document.getElementById('sort-select')
+    if (sortSelect && currentSort) {
+        sortSelect.value = currentSort
     }
 
     document.getElementById('search-input').oninput = (e) => {
