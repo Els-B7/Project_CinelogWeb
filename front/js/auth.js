@@ -1,5 +1,10 @@
-const BACK_ORIGIN = ''
-const API = '/api'
+let BACK_ORIGIN = '';
+let API = '/api';
+
+if (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    BACK_ORIGIN = 'http://localhost:4000';
+    API = 'http://localhost:4000/api';
+}
 
 async function fetchUser() {
     try {
