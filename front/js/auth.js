@@ -91,3 +91,94 @@ function getWsUrl() {
     }
     return 'wss://cinelog-api-wudw.onrender.com';
 }
+
+// Global Search Navbar Feature
+document.addEventListener('DOMContentLoaded', () => {
+    const navSearchBtn = document.getElementById('nav-search');
+    if (navSearchBtn) {
+        navSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            if (document.getElementById('global-search-container')) {
+                document.getElementById('global-search-container').remove();
+                return;
+            }
+
+            const container = document.createElement('div');
+            container.id = 'global-search-container';
+            container.innerHTML = `
+                <div class="global-search-overlay"></div>
+                <div class="global-search-box">
+                    <input type="text" id="global-search-input" placeholder="Films, membres..." autocomplete="off">
+                    <div id="global-search-results"></div>
+                </div>
+            `;
+            document.body.appendChild(container);
+
+            const input = document.getElementById('global-search-input');
+            const results = document.getElementById('global-search-results');
+            input.focus();
+
+            container.querySelector('.global-search-overlay').addEventListener('click', () => container.remove());
+
+            let timeout;
+            input.addEventListener('input', (e) => {
+                clearTimeout(timeout);
+                const q = e.target.value.trim();
+                if (q.length < 2) {
+                    results.innerHTML = '';
+                    return;
+                }
+                
+                timeout = setTimeout(async () => {
+                    results.innerHTML = '<div class="g-loading">Recherche en cours...</div>';
+                    try {
+                        const [moviesRes, usersRes] = await Promise.all([
+                            fetch(`${API}/movies?search=${encodeURIComponent(q)}`),
+                            fetch(`${API}/users/search?q=${encodeURIComponent(q)}`)
+                        ]);
+                        
+                        const movies = moviesRes.ok ? (await moviesRes.json()).movies || [] : [];
+                        const users = usersRes.ok ? await usersRes.json() : [];
+
+                        let html = '';
+                        
+                        if (movies.length > 0) {
+                            html += '<div class="g-section-title">Films</div>';
+                            movies.slice(0, 5).forEach(m => {
+                                html += `<a href="movie.html?id=${m.id}" class="g-res-item">
+                                    <img src="${m.poster_url || 'https://via.placeholder.com/30x45'}" class="g-res-img">
+                                    <div class="g-res-info">
+                                        <div class="g-res-title">${m.title}</div>
+                                        <div class="g-res-sub">${m.year}</div>
+                                    </div>
+                                </a>`;
+                            });
+                        }
+
+                        if (users.length > 0) {
+                            html += '<div class="g-section-title">Membres</div>';
+                            users.slice(0, 3).forEach(u => {
+                                html += `<a href="profile.html?id=${u.id}" class="g-res-item">
+                                    <div class="g-res-avatar">${u.username[0].toUpperCase()}</div>
+                                    <div class="g-res-info">
+                                        <div class="g-res-title">${u.username}</div>
+                                        <div class="g-res-sub">${u.followers || 0} abonnés</div>
+                                    </div>
+                                </a>`;
+                            });
+                        }
+
+                        if (movies.length === 0 && users.length === 0) {
+                            html = '<div class="g-loading">Aucun résultat</div>';
+                        }
+
+                        results.innerHTML = html;
+                    } catch (err) {
+                        results.innerHTML = '<div class="g-loading">Erreur de recherche</div>';
+                    }
+                }, 300);
+            });
+        });
+    }
+});

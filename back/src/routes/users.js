@@ -2,6 +2,22 @@ const router = require('express').Router()
 const pool = require('../db')
 const { authMiddleware } = require('../middlewares/auth')
 
+// top users
+router.get('/all', async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT id, username, created_at,
+                    (SELECT COUNT(*)::int FROM follows WHERE followed_id = users.id) as followers
+             FROM users
+             ORDER BY followers DESC, username ASC
+             LIMIT 50`
+        )
+        res.json(result.rows)
+    } catch (err) {
+        res.status(500).json({ error: 'erreur serveur' })
+    }
+})
+
 // recherche de membres
 router.get('/search', async (req, res) => {
     const { q } = req.query

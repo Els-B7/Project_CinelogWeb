@@ -25,11 +25,23 @@ function renderUsers(users) {
 async function main() {
     const currentUser = await initNav()
 
+    async function loadDefaultUsers() {
+        try {
+            const res = await fetch(`${API}/users/all`)
+            if (res.ok) {
+                const users = await res.json()
+                renderUsers(users.filter(u => !currentUser || u.id !== currentUser.id))
+            }
+        } catch (err) {
+            console.error(err)
+        }
+    }
+
     document.getElementById('search-users').oninput = (e) => {
         clearTimeout(searchTimeout)
         const q = e.target.value.trim()
         if (q.length < 2) {
-            document.getElementById('user-list').innerHTML = '<p class="empty-msg">Tapez au moins 2 caractères pour chercher.</p>'
+            loadDefaultUsers()
             return
         }
         searchTimeout = setTimeout(async () => {
@@ -39,7 +51,7 @@ async function main() {
         }, 300)
     }
 
-    document.getElementById('user-list').innerHTML = '<p class="empty-msg">Tapez au moins 2 caractères pour chercher.</p>'
+    loadDefaultUsers()
 }
 
 main()

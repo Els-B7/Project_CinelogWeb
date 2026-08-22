@@ -1278,3 +1278,80 @@ textarea::placeholder { color: var(--lb-text-dim); }
     .sponsor-content { max-width: 100%; }
     .sponsor-content h2 { font-size: 1.5rem; }
 }
+
+/* Global Search Overlay */
+#global-search-container {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    padding-top: 80px;
+}
+.global-search-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(2px);
+}
+.global-search-box {
+    position: relative;
+    width: 600px;
+    max-width: 90%;
+    background: #1c1c1f;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 80vh;
+}
+#global-search-input {
+    width: 100%;
+    padding: 20px;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    border-bottom: 1px solid #333;
+}
+#global-search-input:focus { outline: none; }
+#global-search-results {
+    overflow-y: auto;
+}
+.g-section-title {
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    color: #00e5ff;
+    text-transform: uppercase;
+    font-weight: bold;
+    background: #141416;
+}
+.g-res-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    text-decoration: none;
+    color: #fff;
+    border-bottom: 1px solid #222;
+    transition: background 0.2s;
+}
+.g-res-item:hover { background: #2a2a2e; }
+.g-res-img {
+    width: 32px; height: 48px;
+    border-radius: 4px;
+    object-fit: cover;
+    margin-right: 15px;
+}
+.g-res-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #444;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 1rem;
+    margin-right: 15px;
+}
+.g-res-info { flex: 1; }
+.g-res-title { font-weight: 500; font-size: 1rem; }
+.g-res-sub { font-size: 0.85rem; color: #888; margin-top: 2px; }
+.g-loading { padding: 20px; text-align: center; color: #888; }
