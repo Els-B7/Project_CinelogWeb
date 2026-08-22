@@ -81,5 +81,8 @@ async function initNav() {
 }
 
 function getWsUrl() {
-    return 'wss://cinelog-api-wudw.onrender.com'
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'ws://' + window.location.host + '/ws';
+    }
+    return 'wss://cinelog-api-wudw.onrender.com';
 }
