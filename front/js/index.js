@@ -226,12 +226,6 @@ async function main() {
     initWebSocket()
     initScrollInfini()
 
-    document.getElementById('nav-search')?.addEventListener('click', (e) => {
-        e.preventDefault()
-        document.getElementById('search-input')?.focus()
-        document.getElementById('search')?.scrollIntoView({ behavior: 'smooth' })
-    })
-
     document.getElementById('sort-select').onchange = (e) => {
         currentSort = e.target.value
         loadMovies(true)

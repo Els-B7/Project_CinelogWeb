@@ -83,10 +83,6 @@ async function loadProfile(currentUser) {
         </div>
     `
 
-    if (own) {
-        document.querySelector('.tab-own')?.style.setProperty('display', 'inline-block')
-    }
-
     if (currentUser && !own) {
         const btn = document.getElementById('btn-follow')
         btn.onclick = async () => {
@@ -141,13 +137,6 @@ async function loadWatched() {
     renderMovieGrid(movies, document.getElementById('tab-watched'), 'Aucun film marqué comme vu.')
 }
 
-async function loadWatchlist() {
-    const res = await fetch(`${API}/users/${userId}/watchlist`)
-    const movies = res.ok ? await res.json() : []
-    const pending = movies.filter(m => !m.watched)
-    renderMovieGrid(pending, document.getElementById('tab-watchlist'), 'Aucun film à voir dans la liste.')
-}
-
 function initTabs() {
     document.querySelectorAll('.tab').forEach(tab => {
         tab.onclick = () => {
@@ -168,9 +157,6 @@ async function main() {
     await loadProfile(currentUser)
     await loadReviews()
     await loadWatched()
-    if (isOwnProfile(currentUser)) {
-        await loadWatchlist()
-    }
     initTabs()
 }
 
