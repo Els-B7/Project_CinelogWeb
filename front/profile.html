@@ -22,6 +22,7 @@
                 <a href="users.html">Membres</a>
             </div>
             <div class="lb-nav-right">
+                <a href="index.html#search" class="lb-icon-btn" id="nav-search" title="Rechercher">⌕</a>
                 <a href="login.html" id="link-login" class="lb-btn-log">+ Connexion </a>
                 <a href="admin.html" id="link-admin" class="lb-nav-muted" style="display:none">Admin</a>
                 <button type="button" id="btn-logout" class="lb-nav-muted" style="display:none">Sortir</button>
@@ -34,9 +35,11 @@
         <div class="profile-tabs" id="profile-tabs">
             <button type="button" class="tab active" data-tab="reviews">Avis</button>
             <button type="button" class="tab" data-tab="watched">Films vus</button>
+            <button type="button" class="tab tab-own" data-tab="watchlist" style="display:none">Ma liste</button>
         </div>
         <div id="tab-reviews" class="tab-content"></div>
         <div id="tab-watched" class="tab-content" style="display:none"></div>
+        <div id="tab-watchlist" class="tab-content" style="display:none"></div>
     </main>
 
     <script src="js/auth.js"></script>

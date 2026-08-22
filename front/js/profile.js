@@ -82,6 +82,9 @@ async function loadProfile(currentUser) {
             </div>
         </div>
     `
+    if (own) {
+        document.querySelector('.tab-own')?.style.setProperty('display', 'inline-block')
+    }
 
     if (currentUser && !own) {
         const btn = document.getElementById('btn-follow')
@@ -101,7 +104,7 @@ async function loadProfile(currentUser) {
     }
 }
 
-async function loadReviews() {
+async function loadReviews(currentUser) {
     const res = await fetch(`${API}/users/${userId}/reviews`)
     const reviews = await res.json()
     const container = document.getElementById('tab-reviews')
@@ -112,12 +115,21 @@ async function loadReviews() {
         return
     }
 
+    const own = isOwnProfile(currentUser)
+
     reviews.forEach(r => {
         const div = document.createElement('div')
         div.className = 'profile-review-card'
+        
+        let deleteBtnHTML = ''
+        if (own) {
+            deleteBtnHTML = `<button type="button" class="btn-delete-review" data-id="${r.id}" style="float: right; font-size: 0.8rem; padding: 2px 6px; color: white; background: #e74c3c; border: none; border-radius: 4px; cursor: pointer; z-index: 10; position: relative;">Supprimer</button>`
+        }
+
         div.innerHTML = `
             <img src="${r.poster_url || 'css/no-poster.png'}" alt="${r.title}" data-movie="${r.movie_id}" />
             <div class="profile-review-info">
+                ${deleteBtnHTML}
                 <h3 data-movie="${r.movie_id}">${r.title}</h3>
                 <span class="review-rating">${'★'.repeat(Math.round(r.rating))}${'☆'.repeat(5 - Math.round(r.rating))}</span>
                 <p>${r.content || ''}</p>
@@ -129,12 +141,34 @@ async function loadReviews() {
         })
         container.appendChild(div)
     })
+
+    container.querySelectorAll('.btn-delete-review').forEach(btn => {
+        btn.onclick = async (e) => {
+            e.stopPropagation()
+            if (confirm("Voulez-vous vraiment supprimer cet avis ?")) {
+                const res = await fetch(`${API}/reviews/${btn.dataset.id}`, { method: 'DELETE', credentials: 'include' })
+                if (res.ok) {
+                    await loadReviews(currentUser)
+                    await loadProfile(currentUser)
+                } else {
+                    alert("Erreur lors de la suppression")
+                }
+            }
+        }
+    })
 }
 
 async function loadWatched() {
     const res = await fetch(`${API}/users/${userId}/watched`)
     const movies = res.ok ? await res.json() : []
     renderMovieGrid(movies, document.getElementById('tab-watched'), 'Aucun film marqué comme vu.')
+}
+
+async function loadWatchlist() {
+    const res = await fetch(`${API}/users/${userId}/watchlist`)
+    const movies = res.ok ? await res.json() : []
+    const pending = movies.filter(m => !m.watched)
+    renderMovieGrid(pending, document.getElementById('tab-watchlist'), 'Aucun film à voir dans la liste.')
 }
 
 function initTabs() {
@@ -155,8 +189,11 @@ async function main() {
     }
     const currentUser = await initNav()
     await loadProfile(currentUser)
-    await loadReviews()
+    await loadReviews(currentUser)
     await loadWatched()
+    if (isOwnProfile(currentUser)) {
+        await loadWatchlist()
+    }
     initTabs()
 }
 

@@ -131,7 +131,7 @@ async function loadMovie(user) {
                 document.getElementById('review-content').value = ''
                 selectedRating = 0
                 document.querySelectorAll('.star').forEach(s => s.classList.remove('active'))
-                loadReviews()
+                loadReviews(user)
                 await loadMovie(user)
             } else {
                 const err = await reviewRes.json()
@@ -141,7 +141,7 @@ async function loadMovie(user) {
     }
 }
 
-async function loadReviews() {
+async function loadReviews(user) {
     const res = await fetch(`${API}/reviews/movie/${movieId}`)
     const reviews = await res.json()
     const list = document.getElementById('reviews-list')
@@ -155,8 +155,13 @@ async function loadReviews() {
     reviews.forEach(r => {
         const div = document.createElement('div')
         div.className = 'review-card'
+        let deleteBtnHTML = ''
+        if (user && user.id === r.user_id) {
+            deleteBtnHTML = `<button type="button" class="btn-delete-review" data-id="${r.id}" style="float: right; font-size: 0.8rem; padding: 2px 6px; color: white; background: #e74c3c; border: none; border-radius: 4px; cursor: pointer;">Supprimer</button>`
+        }
         div.innerHTML = `
             <div class="review-header">
+                ${deleteBtnHTML}
                 <a href="profile.html?id=${r.user_id}" class="profile-link">${r.username}</a>
                 <span>${'★'.repeat(Math.round(r.rating))}${'☆'.repeat(5 - Math.round(r.rating))} ${r.rating}/5</span>
             </div>
@@ -164,13 +169,28 @@ async function loadReviews() {
         `
         list.appendChild(div)
     })
+
+    list.querySelectorAll('.btn-delete-review').forEach(btn => {
+        btn.onclick = async () => {
+            if (confirm("Voulez-vous vraiment supprimer cet avis ?")) {
+                const res = await fetch(`${API}/reviews/${btn.dataset.id}`, { method: 'DELETE', credentials: 'include' })
+                if (res.ok) {
+                    await loadReviews(user)
+                    if (user) await loadUserStatus(user)
+                    await loadMovie(user)
+                } else {
+                    alert("Erreur lors de la suppression")
+                }
+            }
+        }
+    })
 }
 
 async function main() {
     const user = await initNav()
     if (user) await loadUserStatus(user)
     await loadMovie(user)
-    await loadReviews()
+    await loadReviews(user)
 }
 
 main()
