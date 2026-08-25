@@ -15,7 +15,6 @@ router.post('/register', async (req, res) => {
     const email = (req.body.email || '').trim().toLowerCase()
     const password = req.body.password || ''
 
-    // Validation des champs
     if (!username || !email || !password) return res.status(400).json({ error: 'champs manquants' })
     if (username.length < 3) return res.status(400).json({ error: "le nom d'utilisateur doit faire au moins 3 caractères" })
     if (!EMAIL_REGEX.test(email)) return res.status(400).json({ error: 'adresse email invalide' })
@@ -29,7 +28,7 @@ router.post('/register', async (req, res) => {
         )
         res.status(201).json(result.rows[0])
     } catch (err) {
-        // 23505 = violation de contrainte UNIQUE -> on précise le champ en cause
+        // contrainte UNIQUE
         if (err.code === '23505') {
             if (err.constraint === 'users_email_key') {
                 return res.status(409).json({ error: 'cette adresse email est déjà utilisée' })
@@ -52,20 +51,14 @@ router.post('/login', async (req, res) => {
         const result = await pool.query('SELECT * FROM users WHERE email = $1', [email])
         const user = result.rows[0]
         if (!user) {
-            console.log('User not found:', email)
             return res.status(401).json({ error: 'identifiants incorrects' })
         }
 
-        // Vérifier avec bcrypt (pour tous les utilisateurs)
         const valid = await bcrypt.compare(password + PEPPER, user.password_hash).catch(() => false)
-        console.log('Bcrypt check:', valid ? '✅' : '❌')
         
         if (!valid) {
-            console.log('❌ Invalid password')
             return res.status(401).json({ error: 'identifiants incorrects' })
         }
-
-        console.log('Login successful for:', email)
 
         const access_token = jwt.sign(
             { id: user.id, username: user.username, role: user.role },
@@ -80,13 +73,13 @@ router.post('/login', async (req, res) => {
 
         res.cookie('access_token', access_token, {
             httpOnly: true,
-            secure: false,
+            secure: true,
             sameSite: 'Lax',
             maxAge: 15 * 60 * 1000
         })
         res.cookie('refresh_token', refresh_token, {
             httpOnly: true,
-            secure: false,
+            secure: true,
             sameSite: 'Lax',
             maxAge: 7 * 24 * 60 * 60 * 1000
         })
@@ -123,7 +116,7 @@ router.post('/refresh', async (req, res) => {
         )
         res.cookie('access_token', access_token, {
             httpOnly: true,
-            secure: false,
+            secure: true,
             sameSite: 'Lax',
             maxAge: 15 * 60 * 1000
         })

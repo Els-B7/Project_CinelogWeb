@@ -2,7 +2,7 @@ require('dotenv').config();
 const pool = require('../db');
 const bcrypt = require('bcrypt');
 
-const PEPPER = process.env.PEPPER || 'mon_pepper_secret';
+const PEPPER = process.env.PEPPER || 'default_pepper';
 const SALT_ROUNDS = 12;
 
 (async () => {

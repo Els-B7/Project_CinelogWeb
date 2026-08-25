@@ -2,9 +2,10 @@ services:
   front:
     build: ./front
     ports:
-      - "80:80"
+      - "443:443"
     volumes:
       - ./front:/usr/share/nginx/html
+      - ./certs:/etc/nginx/certs
     depends_on:
       - back
 
@@ -14,11 +15,13 @@ services:
       - "4000:4000"
     depends_on:
       db:
-        condition: service_healthy   # ← attend que postgres soit vraiment prêt
+        condition: service_healthy
     env_file:
       - .env
     environment:
       - DB_HOST=db
+    volumes:
+      - ./certs:/app/certs
 
   db:
     image: postgres:15
@@ -28,8 +31,8 @@ services:
       POSTGRES_PASSWORD: pass
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
-      - pgdata:/var/lib/postgresql/data   # ← "dat" corrigé en "data"
-    healthcheck:                          # ← ajout du healthcheck
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
       test: ["CMD-SHELL", "pg_isready -U user -d cinelog"]
       interval: 5s
       timeout: 5s
@@ -40,12 +43,12 @@ services:
     restart: on-failure
     depends_on:
       db:
-        condition: service_healthy   # ← attend le healthcheck au lieu de service_started
+        condition: service_healthy
     env_file:
       - .env
     environment:
       - DB_HOST=db
-    command: npm run seed              # ← sleep 20 inutile, le healthcheck suffit
+    command: npm run seed
 
 volumes:
   pgdata:

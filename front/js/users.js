@@ -32,8 +32,7 @@ async function main() {
                 const users = await res.json()
                 renderUsers(users.filter(u => !currentUser || u.id !== currentUser.id))
             }
-        } catch (err) {
-            console.error(err)
+        } catch {
         }
     }
 

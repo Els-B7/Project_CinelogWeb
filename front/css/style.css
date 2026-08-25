@@ -11,12 +11,12 @@
     --lb-text-muted: #9ca3af;
     --lb-text-dim: #6b7280;
 
-    --lb-green: #a855f7;      /* Neon Purple */
+    --lb-green: #a855f7;
     --lb-green-hover: #9333ea;
-    --lb-orange: #ec4899;     /* Neon Pink */
-    --lb-blue: #c084fc;       /* Light Purple */
+    --lb-orange: #ec4899;
+    --lb-blue: #c084fc;
 
-    --lb-star-on: #fbbf24;    /* Amber Gold */
+    --lb-star-on: #fbbf24;
     --lb-star-off: #374151;
 
     --lb-radius: 8px;
@@ -24,7 +24,6 @@
     --lb-nav-h: 76px;
     --lb-max: 1200px;
 
-    /* alias compat */
     --bg: var(--lb-bg);
     --bg2: var(--lb-surface);
     --bg-elevated: var(--lb-surface2);

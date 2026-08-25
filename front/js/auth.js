@@ -1,9 +1,7 @@
-let BACK_ORIGIN = '';
 let API = '/api';
 
 if (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    BACK_ORIGIN = 'http://localhost:4000';
-    API = 'http://localhost:4000/api';
+    API = 'https://localhost:4000/api';
 }
 
 async function fetchUser() {
@@ -27,7 +25,6 @@ async function fetchUser() {
         
         if (!res.ok) return null
         const user = await res.json()
-        localStorage.setItem('user', JSON.stringify(user)) // cache pour l'affichage UI
         return user
     } catch {
         return null
@@ -73,7 +70,6 @@ async function logout() {
             credentials: 'include' 
         })
     } catch {}
-    localStorage.removeItem('user')
     window.location.href = 'login.html'
 }
 
@@ -85,14 +81,13 @@ async function initNav() {
 
 function getWsUrl() {
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        return 'ws://' + window.location.host + '/ws';
+        return 'wss://localhost:4000';
     }
     return 'wss://cinelog-api-wudw.onrender.com';
 }
 
-// Global Search Navbar Feature
+// barre de recherche
 document.addEventListener('DOMContentLoaded', () => {
-    // Correction du comportement du logo Cinelog
     const brandLink = document.querySelector('.lb-brand');
     if (brandLink) {
         brandLink.addEventListener('click', (e) => {
