@@ -92,6 +92,19 @@ function getWsUrl() {
 
 // Global Search Navbar Feature
 document.addEventListener('DOMContentLoaded', () => {
+    // Correction du comportement du logo Cinelog
+    const brandLink = document.querySelector('.lb-brand');
+    if (brandLink) {
+        brandLink.addEventListener('click', (e) => {
+            // Si on est déjà sur l'accueil, on empêche le rafraîchissement et on remonte en haut
+            const path = window.location.pathname;
+            if (path.endsWith('index.html') || path === '/' || path === '') {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    }
+
     const navSearchBtn = document.getElementById('nav-search');
     if (navSearchBtn) {
         navSearchBtn.addEventListener('click', (e) => {
