@@ -102,14 +102,41 @@ async function loadMovie(user) {
             document.getElementById('btn-review').disabled = false
         }
 
+        const updateVisuals = (ratingValue) => {
+            document.getElementById('review-rating').value = ratingValue
+            const display = document.getElementById('rating-display')
+            if (display) display.textContent = `${ratingValue}/5`
+            
+            document.querySelectorAll('.star').forEach(s => {
+                const sVal = parseInt(s.dataset.value, 10)
+                s.classList.remove('active', 'half-active')
+                
+                if (ratingValue >= sVal) {
+                    s.classList.add('active')
+                } else if (ratingValue === sVal - 0.5) {
+                    s.classList.add('half-active')
+                }
+            })
+        }
+
         document.querySelectorAll('.star').forEach(star => {
-            star.onclick = () => {
+            star.onmousemove = (e) => {
                 if (userStatus.user_rating) return
-                selectedRating = parseInt(star.dataset.value, 10)
-                document.getElementById('review-rating').value = selectedRating
-                document.querySelectorAll('.star').forEach(s => {
-                    s.classList.toggle('active', parseInt(s.dataset.value, 10) <= selectedRating)
-                })
+                const rect = star.getBoundingClientRect()
+                const isHalf = (e.clientX - rect.left) < (rect.width / 2)
+                const val = parseInt(star.dataset.value, 10) - (isHalf ? 0.5 : 0)
+                updateVisuals(val)
+            }
+            star.onmouseleave = () => {
+                if (userStatus.user_rating) return
+                updateVisuals(selectedRating)
+            }
+            star.onclick = (e) => {
+                if (userStatus.user_rating) return
+                const rect = star.getBoundingClientRect()
+                const isHalf = (e.clientX - rect.left) < (rect.width / 2)
+                selectedRating = parseInt(star.dataset.value, 10) - (isHalf ? 0.5 : 0)
+                updateVisuals(selectedRating)
             }
         })
 
@@ -159,11 +186,21 @@ async function loadReviews(user) {
         if (user && user.id === r.user_id) {
             deleteBtnHTML = `<button type="button" class="btn-delete-review" data-id="${r.id}" style="float: right; font-size: 0.8rem; padding: 2px 6px; color: white; background: #e74c3c; border: none; border-radius: 4px; cursor: pointer;">Supprimer</button>`
         }
+        const val = parseFloat(r.rating)
+        const full = Math.floor(val)
+        const hasHalf = (val - full) >= 0.5
+        let starsHTML = ''
+        for (let i = 1; i <= 5; i++) {
+            if (i <= full) starsHTML += `<span style="color:var(--lb-star-on);">★</span>`
+            else if (i === full + 1 && hasHalf) starsHTML += `<span style="display:inline-block; background:linear-gradient(90deg, var(--lb-star-on) 50%, var(--lb-star-off) 50%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">★</span>`
+            else starsHTML += `<span style="color:var(--lb-star-off);">★</span>`
+        }
+
         div.innerHTML = `
             <div class="review-header">
                 ${deleteBtnHTML}
                 <a href="profile.html?id=${r.user_id}" class="profile-link">${r.username}</a>
-                <span>${'★'.repeat(Math.round(r.rating))}${'☆'.repeat(5 - Math.round(r.rating))} ${r.rating}/5</span>
+                <span>${starsHTML} <span style="font-size:0.9em; margin-left:4px; color:#aaa;">${r.rating}/5</span></span>
             </div>
             <p>${r.content || ''}</p>
         `

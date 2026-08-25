@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Texte Oral — Soutenance Cinelog</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fff;
+            color: #222;
+            padding: 40px 60px;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .subtitle { text-align: center; color: #888; margin-bottom: 30px; font-size: 13px; font-weight: bold; color: #d32f2f; }
+        .slide-section {
+            margin-bottom: 22px;
+            page-break-inside: avoid;
+        }
+        .slide-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #0077cc;
+        }
+        .slide-num {
+            background: #0077cc;
+            color: #fff;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 4px;
+        }
+        .slide-title { font-weight: 700; font-size: 15px; }
+        .slide-time { margin-left: auto; color: #999; font-size: 12px; font-weight:bold; }
+        .speech {
+            background: #f7f9fb;
+            border-left: 3px solid #0077cc;
+            padding: 12px 18px;
+            border-radius: 0 6px 6px 0;
+            font-size: 13.5px;
+            color: #333;
+        }
+        .speech p { margin-bottom: 8px; }
+        .speech p:last-child { margin-bottom: 0; }
+        .speech strong { color: #000; }
+        .speech .action { color: #0077cc; font-style: italic; font-weight: bold; }
+        .recap { margin-top: 30px; }
+        .recap h2 { font-size: 16px; margin-bottom: 10px; }
+        table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        th { background: #0077cc; color: #fff; padding: 8px 12px; text-align: left; }
+        td { padding: 6px 12px; border-bottom: 1px solid #eee; }
+        tr:last-child td { font-weight: 700; border-top: 2px solid #0077cc; }
+        @media print {
+            body { padding: 20px 30px; }
+            .slide-section { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 Texte de l'oral — Soutenance Cinelog</h1>
+    <div class="subtitle">Format Rapide (11 Slides) : Durée cible ~7 minutes</div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">1</span><span class="slide-title">Page de garde</span><span class="slide-time">~15s</span></div>
+        <div class="speech">
+            <p>Bonjour à toutes et à tous, je vous présente <strong>Cinelog</strong>, une plateforme web dédiée aux passionnés de cinéma, que j'ai conçue de bout en bout.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">2</span><span class="slide-title">L'idée derrière Cinelog</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>Inspiré par Letterboxd, le principe de Cinelog est simple : c'est un réseau social qui permet de découvrir des films grâce à un catalogue mondial, de les noter sur 5 étoiles, et de partager ses critiques avec les autres membres. Mon objectif technique était de construire une vraie application Full-Stack robuste.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">3</span><span class="slide-title">L'Application en Action (Démo)</span><span class="slide-time">~1 min 30</span></div>
+        <div class="speech">
+            <p class="action">⟶ Action : Montrer rapidement le site (pas besoin de tout détailler).</p>
+            <p>Dès l'accueil, on a un catalogue fluide avec scroll infini. Je peux rechercher un film, ce qui interroge l'API TMDB. En allant sur une fiche film, je peux laisser une note et un avis. Grâce aux WebSockets, si j'ouvre un autre compte à côté, l'avis apparaît instantanément en temps réel sur le fil d'actualité.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">4</span><span class="slide-title">Docker</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>Côté architecture, l'environnement de développement est entièrement conteneurisé avec <strong>Docker Compose</strong>. Une seule commande permet de lever toute l'infrastructure et de déclencher des scripts qui viennent peupler automatiquement la base de données avec des films.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">5</span><span class="slide-title">Le Frontend</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>Le Frontend est développé de manière native en <strong>JavaScript, HTML et CSS</strong>, sans gros framework. L'interface en Dark Mode est responsive, et la sécurité des sessions est assurée par un Token JWT stocké localement qui accompagne chaque requête vers l'API.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">6</span><span class="slide-title">Le Backend</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>L'API REST est codée en <strong>Node.js et Express</strong> avec une architecture MVC classique. Elle gère la logique métier, agit comme relais vers l'API TMDB, et héberge le serveur WebSocket indépendant pour le temps réel.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">7</span><span class="slide-title">Base de Données</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>La donnée est stockée sur <strong>PostgreSQL</strong> via Supabase. C'est une base purement relationnelle avec 5 tables principales (utilisateurs, films, reviews, abonnements), toutes protégées par des contraintes de clés étrangères très strictes.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">8</span><span class="slide-title">Mise en Production</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>Le projet est 100% en ligne. L'architecture est distribuée sur le Cloud : Vercel s'occupe de servir le frontend statique, Render héberge le serveur Node.js, et Supabase gère la donnée.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">9</span><span class="slide-title">Intégration Continue (CI/CD)</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>Pour fiabiliser ces déploiements, j'ai automatisé toute la chaîne avec <strong>GitHub Actions</strong>. À chaque modification de mon code, un robot exécute automatiquement les tests et le <strong>Linter</strong> pour s'assurer qu'il n'y a pas de bugs. S'il valide tout, il s'occupe de <strong>build l'image Docker</strong> du site, et sauvegarde ce conteneur en ligne (sur le GHCR). C'est une vraie garantie de sécurité pour la mise en production.</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">10</span><span class="slide-title">Fonctionnalité : Recherche Instantanée (Debounce)</span><span class="slide-time">~1 min 30</span></div>
+        <div class="speech">
+            <p>Pour la partie technique, j'ai choisi de vous présenter une fonctionnalité très concrète du frontend : la barre de recherche instantanée.</p>
+            <p>Dans un site basique, si un utilisateur tape le mot "BATMAN", le site pourrait envoyer 6 requêtes réseau au serveur (une pour B, une pour A, etc.). C'est très mauvais pour les performances. J'ai donc implémenté un système de <strong>"Debounce"</strong> en JavaScript.</p>
+            <p>Comme on le voit dans le code, à chaque fois que l'utilisateur tape une lettre, on annule l'appel précédent. Le système patiente <strong>400 millisecondes</strong> après la dernière touche frappée avant de déclencher la véritable requête API (le fetch). Résultat : on n'envoie qu'une seule requête quand l'utilisateur a fini d'écrire. Cela préserve considérablement les ressources du serveur backend !</p>
+        </div>
+    </div>
+
+    <div class="slide-section">
+        <div class="slide-header"><span class="slide-num">11</span><span class="slide-title">Conclusion & Évolutions</span><span class="slide-time">~30s</span></div>
+        <div class="speech">
+            <p>Ce projet m'a permis d'aborder toutes les facettes du développement web. Pour la suite, je prévois d'ajouter une page complète de <strong>paramètres de compte</strong> (suppression, modification d'email), et de renforcer la sécurité avec un système de <strong>vérification par email</strong> à l'inscription. Merci de votre attention !</p>
+        </div>
+    </div>
+
+    <div class="recap">
+        <h2>⏱️ Récap des timings (Format Rapide)</h2>
+        <table>
+            <tr><th>Slide</th><th>Sujet</th><th>Durée cible</th></tr>
+            <tr><td>1</td><td>Page de garde</td><td>~15s</td></tr>
+            <tr><td>2</td><td>Le Concept</td><td>~30s</td></tr>
+            <tr><td>3</td><td>Démo en direct</td><td>~1 min 30</td></tr>
+            <tr><td>4</td><td>Docker</td><td>~30s</td></tr>
+            <tr><td>5</td><td>Frontend</td><td>~30s</td></tr>
+            <tr><td>6</td><td>Backend</td><td>~30s</td></tr>
+            <tr><td>7</td><td>Base de données</td><td>~30s</td></tr>
+            <tr><td>8</td><td>Déploiement</td><td>~30s</td></tr>
+            <tr><td>9</td><td>CI / CD</td><td>~30s</td></tr>
+            <tr><td>10</td><td>Fonctionnalité (Recherche Instantanée)</td><td>~1 min 30</td></tr>
+            <tr><td>11</td><td>Conclusion</td><td>~30s</td></tr>
+            <tr><td></td><td>TOTAL ESTIMÉ</td><td>~7 minutes 15 secondes</td></tr>
+        </table>
+    </div>
+</body>
+</html>

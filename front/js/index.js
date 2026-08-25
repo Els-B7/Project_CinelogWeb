@@ -16,10 +16,18 @@ window.addEventListener('beforeunload', () => {
 })
 
 function starsHtml(rating) {
-    const full = Math.round(parseFloat(rating))
+    const val = parseFloat(rating)
+    const full = Math.floor(val)
+    const hasHalf = (val - full) >= 0.5
     let s = ''
     for (let i = 1; i <= 5; i++) {
-        s += `<span class="${i <= full ? 'lb-star-on' : 'lb-star-off'}">★</span>`
+        if (i <= full) {
+            s += `<span class="lb-star-on">★</span>`
+        } else if (i === full + 1 && hasHalf) {
+            s += `<span class="half-active" style="display:inline-block; background:linear-gradient(90deg, var(--lb-star-on) 50%, var(--lb-star-off) 50%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">★</span>`
+        } else {
+            s += `<span class="lb-star-off">★</span>`
+        }
     }
     return s
 }

@@ -750,8 +750,13 @@ textarea::placeholder { color: var(--lb-text-dim); }
 .profile-link:hover { color: #fff; text-shadow: 0 0 8px rgba(6, 182, 212, 0.4); }
 
 .star { font-size: 1.75rem; color: var(--lb-star-off); cursor: pointer; transition: transform 0.2s ease, color 0.2s ease; }
-.star.active, .star:hover { color: var(--lb-star-on); transform: scale(1.15); }
-
+.star.active { color: var(--lb-star-on); transform: scale(1.15); }
+.star.half-active {
+    background: linear-gradient(90deg, var(--lb-star-on) 50%, var(--lb-star-off) 50%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transform: scale(1.15);
+}
 .already-rated {
     color: var(--lb-text);
     background: rgba(6, 182, 212, 0.08);
