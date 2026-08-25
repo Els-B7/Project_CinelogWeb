@@ -79,6 +79,15 @@ router.post('/', authMiddleware, async (req, res) => {
             'INSERT INTO reviews (user_id, movie_id, rating, content) VALUES ($1, $2, $3, $4) RETURNING *',
             [req.user.id, movie_id, rating, content]
         )
+        
+        // Ajouter automatiquement aux films vus
+        await pool.query(
+            `INSERT INTO watchlist (user_id, movie_id, watched) 
+             VALUES ($1, $2, true) 
+             ON CONFLICT (user_id, movie_id) 
+             DO UPDATE SET watched = true`,
+            [req.user.id, movie_id]
+        )
         const movie = await pool.query('SELECT title FROM movies WHERE id = $1', [movie_id])
         const reviewData = {
             ...result.rows[0],

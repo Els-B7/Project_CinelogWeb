@@ -155,9 +155,13 @@ async function loadMovie(user) {
 
             if (reviewRes.ok) {
                 userStatus.user_rating = rating
+                userStatus.watched = true
+                userStatus.in_watchlist = true
                 document.getElementById('review-content').value = ''
                 selectedRating = 0
-                document.querySelectorAll('.star').forEach(s => s.classList.remove('active'))
+                const display = document.getElementById('rating-display')
+                if(display) display.textContent = '0/5'
+                document.querySelectorAll('.star').forEach(s => s.classList.remove('active', 'half-active'))
                 loadReviews(user)
                 await loadMovie(user)
             } else {
