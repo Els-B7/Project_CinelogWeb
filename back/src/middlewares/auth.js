@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken')
 
 function authMiddleware(req, res, next) {
-    // Cherche le token dans Authorization header (Bearer token) ou cookies
+    // token depuis cookie ou header
     let token = req.cookies?.access_token
     
     const authHeader = req.headers.authorization

@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt')
 
-const PEPPER = 'mon_pepper_secret'
+const PEPPER = 'default_pepper'
 const SALT_ROUNDS = 12
 
 describe('password hashing', () => {

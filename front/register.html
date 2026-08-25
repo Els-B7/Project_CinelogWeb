@@ -44,7 +44,7 @@
     <script>
         let API = '/api';
         if (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            API = 'http://localhost:4000/api';
+            API = 'https://localhost:4000/api';
         }
 
         const form = document.getElementById('register-form')
@@ -70,7 +70,6 @@
             const email = document.getElementById('email').value.trim()
             const password = document.getElementById('password').value
 
-            // Validation côté client (le serveur reste la source de vérité)
             if (!username || !email || !password) return showMessage('Merci de remplir tous les champs.', 'error')
             if (username.length < 3) return showMessage("Le nom d'utilisateur doit faire au moins 3 caractères.", 'error')
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMessage('Adresse email invalide.', 'error')

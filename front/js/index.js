@@ -6,7 +6,7 @@ const LIMIT = 24
 let watchlistIds = new Set()
 let userRatings = new Map()
 
-// Save state on page unload
+// sauvegarde du scroll
 window.addEventListener('beforeunload', () => {
     sessionStorage.setItem('cinelog_offset', currentOffset)
     sessionStorage.setItem('cinelog_sort', currentSort)

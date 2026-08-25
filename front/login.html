@@ -40,7 +40,7 @@
     <script>
         let API = '/api';
         if (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            API = 'http://localhost:4000/api';
+            API = 'https://localhost:4000/api';
         }
 
         const form = document.getElementById('login-form')
@@ -80,9 +80,6 @@
                     btn.textContent = 'Se connecter'
                     return
                 }
-
-                // Sauvegarde des infos utilisateur pour l'affichage UI
-                localStorage.setItem('user', JSON.stringify({ id: data.id, username: data.username, role: data.role }))
 
                 window.location.href = 'index.html'
             } catch {
