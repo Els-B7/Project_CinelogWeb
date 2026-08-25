@@ -33,13 +33,24 @@ app.use('/api/watchlist', watchlistRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/admin', adminRouter)
 
-const certPath = process.env.CERT_PATH || path.join(__dirname, '..', 'certs')
-const sslOptions = {
-    key: fs.readFileSync(path.join(certPath, 'localhost.key')),
-    cert: fs.readFileSync(path.join(certPath, 'localhost.crt'))
+const http = require('http')
+
+let server;
+
+if (process.env.NODE_ENV === 'production' || process.env.RENDER) {
+    // Sur Render, le HTTPS est géré automatiquement par la plateforme
+    server = http.createServer(app)
+    initWebSocket(server)
+    const port = process.env.PORT || 4000
+    server.listen(port, () => console.log(`Back lancé sur le port ${port} (HTTP - Production)`))
+} else {
+    // En local, on garde HTTPS avec les certificats
+    const certPath = process.env.CERT_PATH || path.join(__dirname, '..', 'certs')
+    const sslOptions = {
+        key: fs.readFileSync(path.join(certPath, 'localhost.key')),
+        cert: fs.readFileSync(path.join(certPath, 'localhost.crt'))
+    }
+    server = https.createServer(sslOptions, app)
+    initWebSocket(server)
+    server.listen(4000, () => console.log('Back lancé sur le port 4000 (HTTPS Local)'))
 }
-
-const server = https.createServer(sslOptions, app)
-initWebSocket(server)
-
-server.listen(4000, () => console.log('back lancé sur le port 4000 (HTTPS)'))
