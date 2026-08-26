@@ -848,25 +848,45 @@ textarea::placeholder { color: var(--lb-text-dim); }
 .profile-review-info h3:hover { color: var(--lb-blue); }
 
 /* ─── Membres / listes ───────────────────────────────────────── */
-.user-list { max-width: 520px; gap: 10px; }
+.user-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 700px;
+}
 
 .user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     background: var(--lb-surface);
     border: 1px solid var(--lb-border);
     border-radius: var(--lb-radius);
-    padding: 1rem 1.25rem;
+    padding: 0.75rem 1.25rem;
     color: var(--lb-text);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     transition: all 0.2s ease;
+    text-decoration: none;
+    min-width: 200px;
+    flex: 0 1 auto;
 }
 
 .user-row:hover {
     border-color: var(--lb-border-light);
     background: rgba(255, 255, 255, 0.02);
-    transform: translateX(4px);
+    transform: translateY(-2px);
 }
 
 .user-row-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
     background: linear-gradient(135deg, var(--lb-orange), var(--lb-blue));
     color: #fff;
     box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
